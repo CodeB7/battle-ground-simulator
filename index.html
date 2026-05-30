@@ -1,14 +1,1261 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>battle-ground-simulator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historical Battle Ground Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Palette based on Screenshot from 2026-05-30 20-16-39.png */
+            --bg-color: #0c0d12;
+            --panel-bg: #14161e;
+            --panel-border: #222631;
+            --main-title-color: #ffd700;
+            --panel-title-color: #f1faee;
+            --text-color: #c9ccd5;
+            --accent-vs-color: #d1121d;
+            --accent-btn-color: #d1121d;
+            --accent-gold-color: #ffd700;
+            --accent-green-tag: #2a6a3f;
+            --accent-red-tag: #702025;
+            --accent-neutral-tag: #4d515a;
+
+            /* Specific Colors for Sliders and UI elements in Screenshot from 2026-05-30 20-16-39.png */
+            --slider-track-color: #222631;
+            --slider-thumb-color: #ffd700;
+            --total-soldiers-slider-color: #d1121d;
+            /* Red slider at the top of config */
+
+            /* Battlefield Visuals */
+            --terrain-visual-size: 80px;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Replicating Screenshot from 2026-05-30 20-16-39.png typography */
+        .title-display {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            color: var(--main-title-color);
+            font-weight: 700;
+            font-size: 3rem;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-color);
+            margin-top: 5px;
+        }
+
+        /* Layout panels matching Screenshot from 2026-05-30 20-16-39.png */
+        .config-area {
+            display: grid;
+            grid-template-columns: 1fr 50px 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1300px;
+            margin-bottom: 30px;
+            align-items: start;
+        }
+
+        .army-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .config-panel {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .panel-header {
+            font-family: 'Crimson Pro', serif;
+            color: var(--panel-title-color);
+            font-weight: 700;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        /* Army Selection Grid */
+        .army-selection-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .army-btn {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--panel-border);
+            border-radius: 4px;
+            color: var(--text-color);
+            padding: 15px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            font-family: 'Lora', serif;
+            font-weight: 400;
+            font-size: 0.9rem;
+        }
+
+        .army-btn span {
+            display: block;
+        }
+
+        .army-btn .civ-emoji {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .army-btn:hover {
+            border-color: #666;
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .army-btn.selected {
+            border-color: var(--accent-gold-color);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+            background-color: rgba(255, 215, 0, 0.05);
+        }
+
+        /* Army Details */
+        .army-details {
+            border-top: 1px solid var(--panel-border);
+            padding-top: 15px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .details-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+        }
+
+        /* vs separator */
+        .vs-divider {
+            color: var(--accent-vs-color);
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            grid-column: 2;
+            height: 100%;
+            margin-top: calc(((1.5rem * 2) + 20px) + 10px);
+            /* Height of headers to align vs */
+        }
+
+        /* Strength Config Sliders */
+        .strength-row {
+            margin-bottom: 15px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .slider-label {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .slider-value-max {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--slider-track-color);
+            outline: none;
+            margin: 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--slider-thumb-color);
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--slider-thumb-color);
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Total Soldiers Slider */
+        #army1-size,
+        #army2-size {
+            background: var(--total-soldiers-slider-color);
+            /* The red one in Screenshot from 2026-05-30 20-16-39.png */
+        }
+
+        /* Battlefield Selection */
+        .battlefield-config {
+            width: 100%;
+            max-width: 1300px;
+            margin-bottom: 30px;
+        }
+
+        .terrain-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .terrain-btn {
+            background-color: var(--panel-border);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            aspect-ratio: 1;
+            /* Keep them square */
+            transition: border-color 0.2s ease;
+        }
+
+        .terrain-btn .civ-emoji {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .terrain-btn:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .terrain-btn.selected {
+            border-color: var(--accent-gold-color);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+        }
+
+        .terrain-name {
+            font-size: 0.8rem;
+            line-height: 1.2;
+        }
+
+        /* Terrain Tags based on Screenshot from 2026-05-30 20-16-39.png */
+        .terrain-tags {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--panel-border);
+            font-size: 0.8rem;
+        }
+
+        .tag {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: 700;
+        }
+
+        .tag.green {
+            background-color: var(--accent-green-tag);
+            color: white;
+        }
+
+        .tag.red {
+            background-color: var(--accent-red-tag);
+            color: white;
+        }
+
+        .tag.neutral {
+            background-color: var(--accent-neutral-tag);
+            color: var(--text-color);
+        }
+
+        /* Commencement Button */
+        .start-btn-area {
+            width: 100%;
+            max-width: 1300px;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .btn-commence {
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white;
+            background-color: var(--accent-btn-color);
+            border: none;
+            border-radius: 20px;
+            padding: 15px 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            box-shadow: 0 5px 15px rgba(209, 18, 29, 0.4);
+        }
+
+        .btn-commence:hover {
+            box-shadow: 0 8px 20px rgba(209, 18, 29, 0.6);
+        }
+
+        .btn-commence:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(209, 18, 29, 0.4);
+        }
+
+        /* Battlefield Sandbox UI (hidden by default) */
+        #battlefield-sandbox {
+            width: 100%;
+            max-width: 1300px;
+            display: none;
+        }
+
+        .sandbox-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            background-color: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+        }
+
+        .sandbox-civ {
+            font-size: 1.2rem;
+        }
+
+        .sandbox-civ.left {
+            color: var(--accent-gold-color);
+        }
+
+        .sandbox-civ.right {
+            color: var(--accent-vs-color);
+            text-align: right;
+        }
+
+        .sandbox-stats {
+            text-align: center;
+            font-family: 'Lora', serif;
+            font-weight: 400;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            grid-column: 2;
+            margin: 0 20px;
+        }
+
+        .battle-view {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .battlefield {
+            width: 100%;
+            height: 400px;
+            background-color: #222;
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Terrain Overlays matching Screenshot from 2026-05-30 20-16-39.png aesthetic */
+        .battlefield.terrain-plains {
+            background: #3c9d6f;
+            box-shadow: inset 0 0 50px #2a6a3f;
+        }
+
+        /* Open Plains */
+        .battlefield.terrain-snow {
+            background: #b0c9e2;
+            box-shadow: inset 0 0 50px #8eb4cb;
+        }
+
+        /* Snow-Covered Mountains */
+        .battlefield.terrain-desert {
+            background: #d39c59;
+            box-shadow: inset 0 0 50px #b58140;
+        }
+
+        /* Harsh Desert */
+        .battlefield.terrain-forest {
+            background: #1c5f2b;
+            box-shadow: inset 0 0 50px #123e1c;
+        }
+
+        /* Dense Forest */
+        .battlefield.terrain-beach {
+            background: #6db6c7;
+            box-shadow: inset 0 0 50px #4b9cb3;
+        }
+
+        /* Coastal Beach */
+        .battlefield.terrain-steppe {
+            background: #b69c45;
+            box-shadow: inset 0 0 50px #97813a;
+        }
+
+        /* Steppe */
+        .battlefield.terrain-river {
+            background: #4b85ab;
+            box-shadow: inset 0 0 50px #356787;
+        }
+
+        /* River Delta */
+
+        .navy-dock {
+            width: 100%;
+            height: 80px;
+            background: #112a4f;
+            border-top: 3px solid #1c3557;
+            position: relative;
+            border-radius: 0 0 6px 6px;
+            margin-top: 5px;
+        }
+
+        /* Unit Renderings */
+        .unit {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            transition: all 0.1s linear;
+        }
+
+        .ship {
+            position: absolute;
+            width: 24px;
+            height: 12px;
+            border-radius: 3px;
+            background: #7f5539 !important;
+            border: 1px solid #fff;
+        }
+
+        /* Log & Controls */
+        #battle-log {
+            width: 100%;
+            height: 120px;
+            background-color: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 6px;
+            color: var(--text-color);
+            font-family: monospace;
+            padding: 10px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+        }
+
+        .sandbox-controls {
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-reset {
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            background-color: var(--accent-neutral-tag);
+            border: none;
+            border-radius: 20px;
+            padding: 10px 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reset:hover {
+            background-color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="title-display">
+        <h1>BATTLE GROUND SIMULATOR</h1>
+        <div class="subtitle">Determine historical supremacy across eras and terrains.</div>
+    </div>
+
+    <!-- Configuration Area replicating Screenshot from 2026-05-30 20-16-39.png -->
+    <div class="config-area" id="setup-panel">
+
+        <!-- Army A -->
+        <div class="army-container">
+            <div class="config-panel">
+                <div class="panel-header">ARMY A</div>
+                <div class="army-selection-grid" id="army1-civ-selection">
+                    <!-- Javascript populated -->
+                </div>
+                <div class="army-details" id="army1-details">
+                    <!-- Javascript populated -->
+                </div>
+            </div>
+
+            <!-- Army A Strength Config -->
+            <div class="config-panel">
+                <div class="panel-header" style="font-size: 1.2rem; text-align: left;">Strength Config</div>
+
+                <!-- Total Soldiers Red Slider -->
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Total Soldiers: <span id="army1-size-display">50,000</span></span>
+                    </div>
+                    <input type="range" id="army1-size" min="1000" max="100000" value="50000"
+                        oninput="updateSoldierCount(1, this.value)">
+                </div>
+
+                <!-- Feature Sliders (from Original Features) -->
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Infantry <span id="army1-infantry-display">40</span>%</span>
+                        <span class="slider-value-max">(Max 100%)</span>
+                    </div>
+                    <input type="range" id="army1-infantry" min="0" max="100" value="40" oninput="updateArmyComp(1)">
+                </div>
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Cavalry <span id="army1-cavalry-display">30</span>%</span>
+                        <span class="slider-value-max">(Max 60%)</span>
+                    </div>
+                    <input type="range" id="army1-cavalry" min="0" max="60" value="30" oninput="updateArmyComp(1)">
+                </div>
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Archers <span id="army1-archers-display">10</span>%</span>
+                        <span class="slider-value-max">(Max 100%)</span>
+                    </div>
+                    <input type="range" id="army1-archers" min="0" max="100" value="10" oninput="updateArmyComp(1)">
+                </div>
+                <!-- Optional Elephants based on Original Features logic -->
+                <div class="strength-row" id="army1-elephants-row" style="display:none">
+                    <div class="slider-header">
+                        <span class="slider-label">Elephants <span id="army1-elephants-display">15</span>%</span>
+                        <span class="slider-value-max">(Max 25%)</span>
+                    </div>
+                    <input type="range" id="army1-elephants" min="0" max="25" value="15" oninput="updateArmyComp(1)">
+                </div>
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Warships <span id="army1-ships-display">0</span>%</span>
+                        <span class="slider-value-max">(Max 10%)</span>
+                    </div>
+                    <input type="range" id="army1-ships" min="0" max="10" value="0" oninput="updateArmyComp(1)">
+                </div>
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Siege <span id="army1-siege-display">5</span>%</span>
+                        <span class="slider-value-max">(Max 100%)</span>
+                    </div>
+                    <input type="range" id="army1-siege" min="0" max="100" value="5" oninput="updateArmyComp(1)">
+                </div>
+
+            </div>
+        </div>
+
+        <div class="vs-divider">VS</div>
+
+        <!-- Army B -->
+        <div class="army-container">
+            <div class="config-panel">
+                <div class="panel-header">ARMY B</div>
+                <div class="army-selection-grid" id="army2-civ-selection">
+                    <!-- Javascript populated -->
+                </div>
+                <div class="army-details" id="army2-details">
+                    <!-- Javascript populated -->
+                </div>
+            </div>
+
+            <!-- Army B Strength Config -->
+            <div class="config-panel">
+                <div class="panel-header" style="font-size: 1.2rem; text-align: left;">Strength Config</div>
+
+                <!-- Total Soldiers Red Slider -->
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Total Soldiers: <span id="army2-size-display">60,000</span></span>
+                    </div>
+                    <input type="range" id="army2-size" min="1000" max="100000" value="60000"
+                        oninput="updateSoldierCount(2, this.value)">
+                </div>
+
+                <!-- Feature Sliders (from Original Features) -->
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Infantry <span id="army2-infantry-display">40</span>%</span>
+                        <span class="slider-value-max">(Max 100%)</span>
+                    </div>
+                    <input type="range" id="army2-infantry" min="0" max="100" value="40" oninput="updateArmyComp(2)">
+                </div>
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Cavalry <span id="army2-cavalry-display">35</span>%</span>
+                        <span class="slider-value-max">(Max 60%)</span>
+                    </div>
+                    <input type="range" id="army2-cavalry" min="0" max="60" value="35" oninput="updateArmyComp(2)">
+                </div>
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Archers <span id="army2-archers-display">10</span>%</span>
+                        <span class="slider-value-max">(Max 100%)</span>
+                    </div>
+                    <input type="range" id="army2-archers" min="0" max="100" value="10" oninput="updateArmyComp(2)">
+                </div>
+                <!-- Optional Elephants based on Original Features logic -->
+                <div class="strength-row" id="army2-elephants-row" style="display:none">
+                    <div class="slider-header">
+                        <span class="slider-label">Elephants <span id="army2-elephants-display">15</span>%</span>
+                        <span class="slider-value-max">(Max 25%)</span>
+                    </div>
+                    <input type="range" id="army2-elephants" min="0" max="25" value="15" oninput="updateArmyComp(2)">
+                </div>
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Warships <span id="army2-ships-display">0</span>%</span>
+                        <span class="slider-value-max">(Max 10%)</span>
+                    </div>
+                    <input type="range" id="army2-ships" min="0" max="10" value="0" oninput="updateArmyComp(2)">
+                </div>
+                <div class="strength-row">
+                    <div class="slider-header">
+                        <span class="slider-label">Siege <span id="army2-siege-display">0</span>%</span>
+                        <span class="slider-value-max">(Max 100%)</span>
+                    </div>
+                    <input type="range" id="army2-siege" min="0" max="100" value="0" oninput="updateArmyComp(2)">
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Select Battlefield Section replicating Screenshot from 2026-05-30 20-16-39.png -->
+    <div class="config-panel battlefield-config" id="battlefield-select-panel">
+        <div class="panel-header" style="text-transform: none; letter-spacing: normal;">SELECT BATTLEFIELD</div>
+        <div class="terrain-grid" id="terrain-grid">
+            <!-- Javascript populated -->
+        </div>
+        <div class="terrain-details" id="terrain-details">
+            <div class="details-label">Terrain Effects:</div>
+            <div class="terrain-tags" id="terrain-tags">
+                <!-- Javascript populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Commencement Button Area replicating Screenshot from 2026-05-30 20-16-39.png -->
+    <div class="start-btn-area" id="commence-btn-area">
+        <button class="btn-commence" onclick="startSimulation()">COMMENCE BATTLE</button>
+    </div>
+
+    <!-- Simulation Sandbox (Original Feature) -->
+    <div id="battlefield-sandbox">
+        <div class="sandbox-header">
+            <div class="sandbox-civ left" id="sandbox-army1-name">Mongol Horde</div>
+            <div class="sandbox-civ right" id="sandbox-army2-name">Rajput Confederacy</div>
+            <div class="sandbox-stats">
+                <div>Manpower: <span id="left-count">0</span> vs <span id="right-count">0</span></div>
+                <div style="font-weight:700; color:var(--main-title-color)" id="terrain-indicator">Terrain: Plains</div>
+            </div>
+        </div>
+
+        <div class="battle-view">
+            <div class="battlefield" id="land-battlefield"></div>
+            <div class="navy-dock" id="naval-battlefield"></div>
+        </div>
+
+        <h3 style="color:var(--main-title-color); margin-top:20px; font-family: 'Crimson Pro', serif; ">Tactical Battle
+            Log</h3>
+        <div id="battle-log"></div>
+
+        <div class="sandbox-controls">
+            <button class="btn-reset" onclick="resetSimulator()">End Simulation</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ARCHITECTURE (Original Factions + Screenshot IDs) ---
+        const CIVILIZATIONS = {
+            mongol: {
+                id: 'mongol', // ID matches selection grid
+                name: "Mongol Horde",
+                descName: "Mongol Empire (Genghis Khan)",
+                leader: "Genghis Khan",
+                era: "1206-1227 CE",
+                description: "Masters of mobile warfare, relying heavily on horse archers and rapid cavalry maneuvers.",
+                emoji: "🏹",
+                color: "#ffb703",
+                preferredTerrain: "steppe",
+                hatedTerrain: "desert",
+                ratios: { infantry: 0.1, cavalry: 0.8, archers: 0.1, elephants: 0.0, ships: 0.0, siege: 0.0 }, // Adjusted to match UI
+                visualScale: 0.02 // Scaled down for visual clarity on canvas
+            },
+            rajput: {
+                id: 'rajput', // ID matches selection grid
+                name: "Rajput Confederacy",
+                descName: "Rajput Confederacy (Maha Rana Pratap)",
+                leader: "Maha Rana Pratap",
+                era: "1540-1597 CE",
+                description: "Fierce warriors known for their heavy cavalry, war elephants, and unyielding infantry.",
+                emoji: "🐘",
+                color: "#fb8500",
+                preferredTerrain: "desert",
+                hatedTerrain: "snow",
+                hasElephants: true,
+                ratios: { infantry: 0.4, cavalry: 0.35, archers: 0.1, elephants: 0.15, ships: 0.0, siege: 0.0 },
+                visualScale: 0.02
+            },
+            maratha: {
+                id: 'maratha',
+                name: "Maratha Empire",
+                descName: "Maratha Empire",
+                leader: "Chhatrapati Shivaji",
+                era: "1674-1680 CE",
+                description: "Light guerrilla swift movement units with a capable, historic Navy contingent.",
+                emoji: "🚩",
+                color: "#e63946",
+                preferredTerrain: "forest",
+                hatedTerrain: "steppe",
+                ratios: { infantry: 0.5, cavalry: 0.3, archers: 0.1, elephants: 0.0, ships: 0.05, siege: 0.05 },
+                visualScale: 0.02
+            },
+            khilji: {
+                id: 'khilji',
+                name: "Delhi Sultanate",
+                descName: "Delhi Sultanate (Alauddin Khilji)",
+                leader: "Alauddin Khilji",
+                era: "1296-1316 CE",
+                description: "Massive deployments of Heavy Infantry and Mercenary Cavalry.",
+                emoji: "☪️",
+                color: "#023047",
+                preferredTerrain: "plains",
+                hatedTerrain: "snow",
+                ratios: { infantry: 0.5, cavalry: 0.4, archers: 0.1, elephants: 0.0, ships: 0.0, siege: 0.0 },
+                visualScale: 0.02
+            },
+            alexander: {
+                id: 'alexander',
+                name: "Macedonian Empire",
+                descName: "Macedonian Empire (Alexander the Great)",
+                leader: "Alexander the Great",
+                era: "336-323 BCE",
+                description: "Famous Companion Cavalry and Phalanx Foot Infantry. No Elephant divisions.",
+                emoji: "☀️",
+                color: "#8ecae6",
+                preferredTerrain: "plains",
+                hatedTerrain: "desert",
+                ratios: { infantry: 0.6, cavalry: 0.4, archers: 0.0, elephants: 0.0, ships: 0.0, siege: 0.0 },
+                visualScale: 0.02
+            },
+            roman: {
+                id: 'roman',
+                name: "Roman Legion",
+                descName: "Roman Legion",
+                leader: "Julius Caesar",
+                era: "100-44 BCE",
+                description: "Highly disciplined infantry legions with tactical siege capabilities.",
+                emoji: "🦅",
+                color: "#9c27b0",
+                preferredTerrain: "beach",
+                hatedTerrain: "steppe",
+                ratios: { infantry: 0.7, cavalry: 0.15, archers: 0.1, elephants: 0.0, ships: 0.02, siege: 0.03 },
+                visualScale: 0.02
+            }
+        };
+
+        // --- TERRAIN DATA (From Screenshot) ---
+        const TERRAINS = {
+            plains: {
+                name: "Open Plains", emoji: "🏔️", visualId: 'plains',
+                effects: { cavalry: 1.2, elephants: 1.1, siege: 1.0, naval: 0 },
+                text: "No Naval Units"
+            },
+            snow: {
+                name: "Snow-Covered Mountains", emoji: "🏔️", visualId: 'snow',
+                effects: { cavalry: 0.8, elephants: 0.6, siege: 0.8, naval: 0 },
+                text: "Heavy Debuff for Elephants & Cavalry"
+            },
+            desert: {
+                name: "Harsh Desert", emoji: "🌵", visualId: 'desert',
+                effects: { cavalry: 1.1, elephants: 1.0, siege: 1.0, naval: 0 },
+                text: "No Naval Units, Slight Cavalry Buff"
+            },
+            forest: {
+                name: "Dense Forest", emoji: "🌲", visualId: 'forest',
+                effects: { cavalry: 0.6, elephants: 0.5, siege: 0.7, naval: 0 },
+                text: "Heavy Debuff for Large Units & Ranged"
+            },
+            beach: {
+                name: "Coastal Beach", emoji: "🏖️", visualId: 'beach',
+                effects: { cavalry: 0.9, elephants: 0.8, siege: 0.9, naval: 1.0 },
+                text: "Naval Units Supported"
+            },
+            steppe: {
+                name: "Steppe", emoji: "🌾", visualId: 'steppe',
+                effects: { cavalry: 1.3, elephants: 1.1, siege: 1.0, naval: 0 },
+                text: "No Naval Units, Significant Cavalry Buff"
+            },
+            river: {
+                name: "River Delta", emoji: "🌊", visualId: 'river',
+                effects: { cavalry: 0.7, elephants: 0.6, siege: 1.0, naval: 1.0 },
+                text: "Naval Units Supported"
+            }
+        };
+
+        // --- APP STATE ---
+        let army1 = 'mongol';
+        let army2 = 'rajput';
+        let selectedTerrain = 'plains';
+        let loopInterval;
+        let activeUnits = [];
+
+        // --- DOM Elements ---
+        const landBattlefield = document.getElementById('land-battlefield');
+        const navalBattlefield = document.getElementById('naval-battlefield');
+        const logElement = document.getElementById('battle-log');
+
+        // --- INITIALIZATION ---
+        window.onload = function () {
+            // Populate Army Selection Grids
+            const grid1 = document.getElementById('army1-civ-selection');
+            const grid2 = document.getElementById('army2-civ-selection');
+
+            for (let key in CIVILIZATIONS) {
+                grid1.innerHTML += createArmyBtn(1, CIVILIZATIONS[key]);
+                grid2.innerHTML += createArmyBtn(2, CIVILIZATIONS[key]);
+            }
+
+            // Populate Terrain Grid
+            const tGrid = document.getElementById('terrain-grid');
+            for (let key in TERRAINS) {
+                tGrid.innerHTML += createTerrainBtn(TERRAINS[key]);
+            }
+
+            // Set Defaults (mongol vs rajput, plains)
+            selectArmy(1, army1);
+            selectArmy(2, army2);
+            selectTerrainType(selectedTerrain);
+        };
+
+        // --- UI UPDATERS ---
+
+        function createArmyBtn(armyNum, civ) {
+            return `<button class="army-btn" id="army${armyNum}-btn-${civ.id}" onclick="selectArmy(${armyNum}, '${civ.id}')">
+                        <span class="civ-emoji">${civ.emoji}</span>
+                        <span class="civ-title">${civ.descName}</span>
+                    </button>`;
+        }
+
+        function createTerrainBtn(terrain) {
+            return `<button class="terrain-btn" id="terrain-btn-${terrain.visualId}" onclick="selectTerrainType('${terrain.visualId}')">
+                        <span class="civ-emoji">${terrain.emoji}</span>
+                        <span class="terrain-name">${terrain.name}</span>
+                    </button>`;
+        }
+
+        function selectArmy(armyNum, civId) {
+            const civ = CIVILIZATIONS[civId];
+            if (!civ) return;
+
+            // Deselect old button in army's grid
+            const currentSelected = document.querySelector(`#army${armyNum}-civ-selection .army-btn.selected`);
+            if (currentSelected) currentSelected.classList.remove('selected');
+
+            // Select new button
+            const newSelected = document.getElementById(`army${armyNum}-btn-${civId}`);
+            if (newSelected) newSelected.classList.add('selected');
+
+            // Update details panel
+            const detailsPanel = document.getElementById(`army${armyNum}-details`);
+            detailsPanel.innerHTML = `
+                <div><span class="details-label">Leader:</span> ${civ.leader}</div>
+                <div><span class="details-label">Era:</span> ${civ.era}</div>
+                <div style="font-size:0.8rem; padding-top:5px;"><em>${civ.description}</em></div>
+            `;
+
+            // Setup Strength Config Sliders based on original ratios
+            document.getElementById(`army${armyNum}-infantry`).value = civ.ratios.infantry * 100;
+            document.getElementById(`army${armyNum}-cavalry`).value = civ.ratios.cavalry * 100;
+            document.getElementById(`army${armyNum}-archers`).value = civ.ratios.archers * 100;
+            document.getElementById(`army${armyNum}-ships`).value = civ.ratios.ships * 100;
+            document.getElementById(`army${armyNum}-siege`).value = civ.ratios.siege * 100;
+
+            // Toggle Elephant slider based on civ history
+            const eleRow = document.getElementById(`army${armyNum}-elephants-row`);
+            const eleSlider = document.getElementById(`army${armyNum}-elephants`);
+            if (civ.hasElephants) {
+                eleRow.style.display = 'block';
+                eleSlider.value = civ.ratios.elephants * 100;
+            } else {
+                eleRow.style.display = 'none';
+                eleSlider.value = 0;
+            }
+
+            // Track state
+            if (armyNum === 1) army1 = civId; else army2 = civId;
+
+            // Update numerical displays
+            updateArmyComp(armyNum);
+        }
+
+        function updateSoldierCount(armyNum, value) {
+            document.getElementById(`army${armyNum}-size-display`).innerText = value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); // Format with commas
+        }
+
+        // Original feature function: update slider display percentages
+        function updateArmyComp(armyNum) {
+            document.getElementById(`army${armyNum}-infantry-display`).innerText = document.getElementById(`army${armyNum}-infantry`).value;
+            document.getElementById(`army${armyNum}-cavalry-display`).innerText = document.getElementById(`army${armyNum}-cavalry`).value;
+            document.getElementById(`army${armyNum}-archers-display`).innerText = document.getElementById(`army${armyNum}-archers`).value;
+            document.getElementById(`army${armyNum}-elephants-display`).innerText = document.getElementById(`army${armyNum}-elephants`).value;
+            document.getElementById(`army${armyNum}-ships-display`).innerText = document.getElementById(`army${armyNum}-ships`).value;
+            document.getElementById(`army${armyNum}-siege-display`).innerText = document.getElementById(`army${armyNum}-siege`).value;
+        }
+
+        // Function adapted from Original Features to use current slider values
+        function getUnitRatios(armyNum) {
+            const civId = (armyNum === 1) ? army1 : army2;
+            const civ = CIVILIZATIONS[civId];
+
+            const inf = parseInt(document.getElementById(`army${armyNum}-infantry`).value) / 100;
+            const cav = parseInt(document.getElementById(`army${armyNum}-cavalry`).value) / 100;
+            const arc = parseInt(document.getElementById(`army${armyNum}-archers`).value) / 100;
+            const ele = civ.hasElephants ? (parseInt(document.getElementById(`army${armyNum}-elephants`).value) / 100) : 0;
+            const shp = parseInt(document.getElementById(`army${armyNum}-ships`).value) / 100;
+            const sge = parseInt(document.getElementById(`army${armyNum}-siege`).value) / 100;
+
+            return { infantry: inf, cavalry: cav, archers: arc, elephants: ele, ships: shp, siege: sge };
+        }
+
+        function selectTerrainType(terrainId) {
+            // Deselect old terrain
+            const currentSelected = document.querySelector(`#terrain-grid .terrain-btn.selected`);
+            if (currentSelected) currentSelected.classList.remove('selected');
+
+            // Select new terrain
+            const newSelected = document.getElementById(`terrain-btn-${terrainId}`);
+            if (newSelected) newSelected.classList.add('selected');
+
+            // Update state
+            selectedTerrain = terrainId;
+            const tData = TERRAINS[terrainId];
+
+            // Update tags based on Screenshot from 2026-05-30 20-16-39.png aesthetic
+            const tagContainer = document.getElementById('terrain-tags');
+            tagContainer.innerHTML = '';
+
+            // Cavalry tag
+            tagContainer.innerHTML += `<span class="tag ${(tData.effects.cavalry > 1.0) ? 'green' : 'red'}">cavalry: ${tData.effects.cavalry * 100}%</span>`;
+            // Elephants tag
+            tagContainer.innerHTML += `<span class="tag ${(tData.effects.elephants > 1.0) ? 'green' : 'red'}">elephants: ${tData.effects.elephants * 100}%</span>`;
+            // Warships tag
+            if (tData.effects.naval > 0) {
+                tagContainer.innerHTML += `<span class="tag green">warships supported</span>`;
+            } else {
+                tagContainer.innerHTML += `<span class="tag red">warships: 0%</span>`;
+            }
+            // Text tag
+            tagContainer.innerHTML += `<span class="tag neutral">${tData.text}</span>`;
+        }
+
+        function logEvent(text) {
+            logElement.innerHTML += text + "<br>";
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        // --- SIMULATION INITIALIZATION ---
+        function startSimulation() {
+            clearInterval(loopInterval);
+            // UI Toggle to Sandbox
+            document.getElementById('setup-panel').style.display = 'none';
+            document.getElementById('battlefield-select-panel').style.display = 'none';
+            document.getElementById('commence-btn-area').style.display = 'none';
+
+            document.getElementById('battlefield-sandbox').style.display = 'block';
+            landBattlefield.innerHTML = "";
+            navalBattlefield.innerHTML = "";
+            logElement.innerHTML = "";
+            activeUnits = [];
+
+            const terrain = selectedTerrain;
+            const tData = TERRAINS[terrain];
+
+            // Set Sandbox visual names and terrain
+            document.getElementById('sandbox-army1-name').innerText = CIVILIZATIONS[army1].name;
+            document.getElementById('sandbox-army2-name').innerText = CIVILIZATIONS[army2].name;
+            landBattlefield.className = "battlefield terrain-" + terrain;
+            document.getElementById('terrain-indicator').innerText = "Terrain: " + tData.name;
+
+            // Toggle Naval based on terrain feature
+            if (tData.effects.naval === 0) {
+                navalBattlefield.style.display = "none";
+                logEvent(`🌊 (Environmental Log): Open sea/water restricted. No Naval Units permitted.`);
+            } else {
+                navalBattlefield.style.display = "block";
+                logEvent(`🌊 (Environmental Log): Water access permitted. Naval elements may deploy.`);
+            }
+
+            logEvent(`⚔️ **BATTLE COMMENCED ON ${tData.name.toUpperCase()} TERRAIN** ⚔️`);
+
+            // Compile Armies using configured ratios and terrain effects
+            spawnArmy(1, terrain);
+            spawnArmy(2, terrain);
+
+            // Execute Loop
+            loopInterval = setInterval(simulationTick, 120);
+        }
+
+        function spawnArmy(side, terrain) {
+            const civKey = (side === 1) ? army1 : army2;
+            const civ = CIVILIZATIONS[civKey];
+            const size = parseInt(document.getElementById(`army${side}-size`).value);
+            const ratios = getUnitRatios(side); // Get current slider ratios
+
+            // Calculate tactical advantages/disadvantages based on history/terrain
+            const terrainEffects = TERRAINS[terrain].effects;
+            let civTerrainModifier = 1.0;
+            if (civ.preferredTerrain === terrain) {
+                civTerrainModifier = 1.25; // 25% buff
+                logEvent(`✨ ${civ.name} adapts exceptionally well to ${TERRAINS[terrain].name}! Combat potential enhanced.`);
+            } else if (civ.hatedTerrain === terrain) {
+                civTerrainModifier = 0.75; // 25% debuff
+                logEvent(`⚠️ ${civ.name} struggles to cope with the environmental demands of ${TERRAINS[terrain].name}! Performance reduced.`);
+            }
+
+            const width = landBattlefield.clientWidth;
+            const height = landBattlefield.clientHeight;
+
+            // Define unit properties with terrain effects
+            const unitTypeDetails = {
+                infantry: { hp: 100 * civTerrainModifier, atk: 12 * civTerrainModifier, speed: 2.5 },
+                cavalry: { hp: 130 * terrainEffects.cavalry * civTerrainModifier, atk: 18 * terrainEffects.cavalry * civTerrainModifier, speed: 5.0 * terrainEffects.cavalry },
+                archers: { hp: 80 * civTerrainModifier, atk: 15 * civTerrainModifier, speed: 2.2 },
+                elephants: { hp: 450 * terrainEffects.elephants * civTerrainModifier, atk: 35 * terrainEffects.elephants * civTerrainModifier, speed: 1.5 },
+                ships: { hp: 300 * civTerrainModifier, atk: 25 * civTerrainModifier, speed: 2.0 },
+                siege: { hp: 150 * terrainEffects.siege * civTerrainModifier, atk: 30 * terrainEffects.siege * civTerrainModifier, speed: 1.0 }
+            };
+
+            // Type Distribution Mapping
+            for (let type in ratios) {
+                if (type === 'ships' && TERRAINS[terrain].effects.naval === 0) continue; // Skip naval on non-water terrain
+
+                const count = Math.min(250, Math.floor(size * ratios[type] * civ.visualScale));
+                const details = unitTypeDetails[type];
+
+                for (let i = 0; i < count; i++) {
+                    let unit = {
+                        id: activeUnits.length,
+                        side: side,
+                        type: type,
+                        civName: civ.name,
+                        // Feature Logic: Historical stat foundations modified dynamically by terrain environment 
+                        hp: details.hp,
+                        atk: details.atk,
+                        speed: details.speed,
+                        color: civ.color,
+                        x: side === 1 ? getRandomInt(10, 80) : width - getRandomInt(10, 80),
+                        y: type === 'ships' ? getRandomInt(10, 60) : getRandomInt(20, height - 30)
+                    };
+
+                    // DOM Engine Element instantiation
+                    const div = document.createElement('div');
+                    div.id = "u-" + unit.id;
+                    div.className = type === 'ships' ? "unit ship" : "unit";
+
+                    const unitEmoji = {
+                        infantry: '🛡️',
+                        cavalry: '🐎',
+                        archers: '🏹',
+                        elephants: '🐘',
+                        ships: '⛵',
+                        siege: '🏰'
+                    };
+
+                    div.textContent = unitEmoji[type] || '⚔️';
+                    div.style.fontSize = type === 'elephants' ? '14px' : '10px';
+                    div.style.lineHeight = '1';
+                    div.style.backgroundColor = 'transparent';
+                    div.style.left = unit.x + "px";
+                    div.style.top = unit.y + "px";
+
+                    // Original feature visual scaling
+                    if (type === 'elephants') {
+                        div.style.width = "14px";
+                        div.style.height = "14px";
+                        div.style.borderRadius = "2px";
+                    } else if (type === 'cavalry') {
+                        div.style.width = "10px";
+                        div.style.height = "7px";
+                    } else if (type === 'siege') {
+                        div.style.width = "12px";
+                        div.style.height = "12px";
+                        div.style.backgroundColor = '#654321'; // Brown for siege
+                    }
+
+                    if (type === 'ships') {
+                        navalBattlefield.appendChild(div);
+                    } else {
+                        landBattlefield.appendChild(div);
+                    }
+
+                    activeUnits.push(unit);
+                }
+            }
+        }
+
+        // --- TACTICAL ENGINE LOOP (Original Feature Logic) ---
+        function simulationTick() {
+            let leftAlive = 0;
+            let rightAlive = 0;
+
+            const width = landBattlefield.clientWidth;
+
+            for (let i = 0; i < activeUnits.length; i++) {
+                let u = activeUnits[i];
+                if (u.hp <= 0) continue;
+
+                if (u.side === 1) leftAlive++; else rightAlive++;
+
+                // Step 1: Scan & Find Closest Threat Target
+                let target = null;
+                let minDist = 999999;
+
+                for (let j = 0; j < activeUnits.length; j++) {
+                    let opp = activeUnits[j];
+                    if (opp.side !== u.side && opp.hp > 0 && ((u.type === 'ships' && opp.type === 'ships') || (u.type !== 'ships' && opp.type !== 'ships'))) { // Ships fight ships, land units fight land units
+                        let d = Math.hypot(opp.x - u.x, opp.y - u.y);
+                        if (d < minDist) {
+                            minDist = d;
+                            target = opp;
+                        }
+                    }
+                }
+
+                // Step 2: Combat Engagement AI
+                if (target) {
+                    // Close the distance gaps 
+                    let dx = target.x - u.x;
+                    let dy = target.y - u.y;
+
+                    if (minDist > 12) {
+                        // Move to engage
+                        u.x += (dx / minDist) * u.speed;
+                        u.y += (dy / minDist) * u.speed;
+                    } else {
+                        // Melee Clash
+                        target.hp -= (Math.random() * u.atk) * 0.1;
+                        if (target.hp <= 0) {
+                            let deadEl = document.getElementById("u-" + target.id);
+                            if (deadEl) deadEl.remove();
+                            activeUnits = activeUnits.filter(x => x.id !== target.id);
+                            logEvent(`💀 ${u.civName} [${u.type.toUpperCase()}] slew an opposing unit!`);
+                        }
+                    }
+                } else {
+                    // Default Forward march if no local threat is flagged
+                    u.x += u.side === 1 ? u.speed * 0.5 : -u.speed * 0.5;
+                }
+
+                // Boundary containment
+                u.x = Math.max(0, Math.min(u.x, width - 15));
+
+                // DOM rendering updates
+                const uEl = document.getElementById("u-" + u.id);
+                if (uEl) {
+                    uEl.style.left = u.x + "px";
+                    uEl.style.top = u.y + "px";
+                }
+            }
+
+            // Real-time HUD outputs
+            document.getElementById('left-count').innerText = leftAlive;
+            document.getElementById('right-count').innerText = rightAlive;
+
+            // Victory Assessment Checklist
+            if (leftAlive === 0 || rightAlive === 0) {
+                clearInterval(loopInterval);
+                const name1 = CIVILIZATIONS[army1].name;
+                const name2 = CIVILIZATIONS[army2].name;
+                if (leftAlive === 0 && rightAlive === 0) {
+                    logEvent("🏳️ **MUTUAL ANNIHILATION! Strategic standoff achieved with high casualties.**");
+                } else if (leftAlive > 0) {
+                    logEvent(`🎉 **VICTORY FOR ${name1.toUpperCase()}! Environmental tactical preparation proved decisive.**`);
+                } else {
+                    logEvent(`🎉 **VICTORY FOR ${name2.toUpperCase()}! Structural combat execution secured the territory.**`);
+                }
+            }
+        }
+
+        // --- HELPER UTILS ---
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function resetSimulator() {
+            activeUnits = [];
+            clearInterval(loopInterval);
+            document.getElementById('setup-panel').style.display = 'grid';
+            document.getElementById('battlefield-select-panel').style.display = 'block';
+            document.getElementById('commence-btn-area').style.display = 'flex';
+            document.getElementById('battlefield-sandbox').style.display = 'none';
+        }
+    </script>
+</body>
+
 </html>
